@@ -9,11 +9,8 @@ load_dotenv()
 # ---------- Page setup ----------
 st.set_page_config(page_title="Science Made Simple", page_icon="🔬", layout="centered")
 
-# Models available on Groq's free tier (check console.groq.com/docs/models for updates)
-FREE_MODELS = {
-    "Llama 3.3 70B (smarter)": "llama-3.3-70b-versatile",
-    "Llama 3.1 8B (faster)": "llama-3.1-8b-instant",
-}
+# Groq model used by the app
+MODEL_NAME = "openai/gpt-oss-120b"
 
 LEVELS = {
     "Kid (age 8-10)": "a curious 9-year-old. Use very simple words, fun comparisons, and short sentences.",
@@ -53,7 +50,7 @@ with st.sidebar:
         type="password",
         help="Get a free key at https://console.groq.com/keys",
     )
-    model_label = st.selectbox("Model", list(FREE_MODELS.keys()))
+    st.caption(f"Model: `{MODEL_NAME}`")
     level = st.selectbox("Explain it like I'm...", list(LEVELS.keys()), index=1)
     mode = st.radio("Mode", list(MODES.keys()))
     temperature = st.slider("Creativity", 0.0, 1.0, 0.5, 0.1)
@@ -90,10 +87,10 @@ if prompt:
         try:
             client = get_client(api_key)
             stream = client.chat.completions.create(
-                model=FREE_MODELS[model_label],
+                model=MODEL_NAME,
                 messages=api_messages,
                 temperature=temperature,
-                max_tokens=1024,
+                max_tokens=2048,  # extra room because gpt-oss reasons before answering
                 stream=True,
             )
 
